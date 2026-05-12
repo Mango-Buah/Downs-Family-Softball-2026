@@ -121,7 +121,15 @@ export function PoolClient({ poolId }: { poolId: string }) {
       const { error: deleteError } = await supabase.from("bracket_picks").delete().eq("bracket_id", row.id);
       if (deleteError) throw deleteError;
       if (picks.length) {
-        const { error: insertError } = await supabase.from("bracket_picks").insert(picks.map((pick) => ({ ...pick, bracket_id: row.id, pool_id: poolId })));
+        const { error: insertError } = await supabase.from("bracket_picks").insert(
+          picks.map((pick) => ({
+            bracket_id: row.id,
+            pool_id: poolId,
+            round: pick.round,
+            matchup_index: pick.matchup_index,
+            winner_team_id: pick.winner_team_id
+          }))
+        );
         if (insertError) throw insertError;
       }
       const { error: updateError } = await supabase
